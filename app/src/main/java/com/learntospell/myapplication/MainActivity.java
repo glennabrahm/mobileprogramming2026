@@ -4,6 +4,11 @@ import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
+import android.app.Dialog;
+import android.graphics.drawable.ColorDrawable;
+import android.view.Gravity;
+import android.view.Window;
+import android.view.WindowManager;
 import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
@@ -17,11 +22,13 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.card.MaterialCardView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -38,7 +45,6 @@ public class MainActivity extends AppCompatActivity {
 
     private RecyclerView rvOpsi;
     private OpsiAdapter adapter;
-    private TextView textHasil;
     private String soal;
     private ArrayList<String> opsiJawaban;
     private static final String TAG_LC = "Lifecycle";
@@ -62,6 +68,11 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_LEVEL = "level";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    // Dialog feedback
+    private Dialog dialogFeedback;
+
+    // Runnable untuk menutup popup otomatis
+    private Runnable dismissFeedbackRunnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,7 +84,6 @@ public class MainActivity extends AppCompatActivity {
         // pilihLevel(radioGroupLevel.getCheckedRadioButtonId());
 
 
-        textHasil = findViewById(R.id.hasil);
         rvOpsi = findViewById(R.id.opsi);
         rvOpsi.setLayoutManager(new LinearLayoutManager(this));
 
@@ -199,7 +209,6 @@ public class MainActivity extends AppCompatActivity {
 
             opsiJawaban = new ArrayList<>();
             soal = null;
-            textHasil.setText("");
 
             ArrayList<String> acak = new ArrayList<>(kata);
             Collections.shuffle(acak);
@@ -213,7 +222,6 @@ public class MainActivity extends AppCompatActivity {
             TextView textSoal = findViewById(R.id.vocab);
             textSoal.setText(soal);
             // adapter.setOpsi(opsiJawaban);
-            textHasil.setText("");
             adapter.setOpsi(opsiJawaban, opsiJawaban.indexOf(kamus.get(soal)));
 
             sisaMs = DURASI_SOAL;
@@ -233,13 +241,180 @@ public class MainActivity extends AppCompatActivity {
             String diklik = opsiJawaban.get(position);
             if (diklik.equals(benar)) {
                 skorBenar++;
-                textHasil.setText("Benar!");
+                // Tampilkan popup benar
+                tampilkanPopupFeedback(
+                        true,
+                        "Jawaban Benar!",
+                        "Bagus sekali!"
+                );
             } else {
                 skorSalah++;
-                textHasil.setText("Salah. Jawaban benar: " + benar);
+                // Tampilkan popup salah
+                tampilkanPopupFeedback(
+                        false,
+                        "Jawaban Salah!",
+                        "Tetap semangat!"
+                );
             }
             updateSkor();
         }
+    private void tampilkanPopupFeedback(
+            boolean benar,
+            String judul,
+            String pesan) {
+
+        // Batalkan jadwal penutupan popup sebelumnya
+        if (dismissFeedbackRunnable != null) {
+            handler.removeCallbacks(dismissFeedbackRunnable);
+            dismissFeedbackRunnable = null;
+        }
+
+        // Tutup popup sebelumnya apabila masih terbuka
+        if (dialogFeedback != null && dialogFeedback.isShowing()) {
+            dialogFeedback.dismiss();
+        }
+
+        // Buat dialog baru
+        Dialog dialog = new Dialog(this);
+
+        dialogFeedback = dialog;
+
+        // Hubungkan dengan layout XML
+        dialog.setContentView(R.layout.dialog_feedback);
+
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+
+        // Ambil komponen dari XML
+        MaterialCardView feedbackCard =
+                dialog.findViewById(R.id.feedbackCard);
+
+        TextView feedbackIcon =
+                dialog.findViewById(R.id.feedbackIcon);
+
+        TextView feedbackTitle =
+                dialog.findViewById(R.id.feedbackTitle);
+
+        TextView feedbackMessage =
+                dialog.findViewById(R.id.feedbackMessage);
+
+
+        // Atur tampilan berdasarkan jawaban
+        if (benar) {
+
+            feedbackCard.setCardBackgroundColor(
+                    ContextCompat.getColor(this, R.color.feedback_benar_bg)
+            );
+
+            feedbackIcon.setText("✓");
+
+            feedbackIcon.setTextColor(
+                    ContextCompat.getColor(this, R.color.feedback_benar)
+            );
+
+            feedbackTitle.setTextColor(
+                    ContextCompat.getColor(this, R.color.feedback_benar)
+            );
+
+            feedbackMessage.setTextColor(
+                    ContextCompat.getColor(this, R.color.feedback_benar)
+            );
+
+        } else {
+
+            feedbackCard.setCardBackgroundColor(
+                    ContextCompat.getColor(this, R.color.feedback_salah_bg)
+            );
+
+            feedbackIcon.setText("✕");
+
+            feedbackIcon.setTextColor(
+                    ContextCompat.getColor(this, R.color.feedback_salah)
+            );
+
+            feedbackTitle.setTextColor(
+                    ContextCompat.getColor(this, R.color.feedback_salah)
+            );
+
+            feedbackMessage.setTextColor(
+                    ContextCompat.getColor(this, R.color.feedback_salah)
+            );
+        }
+
+
+        // Atur tulisan popup
+        feedbackTitle.setText(judul);
+        feedbackMessage.setText(pesan);
+
+
+        // Tampilkan dialog
+        dialog.show();
+
+
+        // Atur posisi dan ukuran popup
+        Window window = dialog.getWindow();
+
+        if (window != null) {
+
+            window.setBackgroundDrawable(
+                    new ColorDrawable(android.graphics.Color.TRANSPARENT)
+            );
+
+            int lebarPopup = (int) (
+                    getResources().getDisplayMetrics().widthPixels * 0.80f
+            );
+
+            window.setLayout(
+                    lebarPopup,
+                    WindowManager.LayoutParams.WRAP_CONTENT
+            );
+
+            window.setGravity(Gravity.CENTER);
+
+            WindowManager.LayoutParams params = window.getAttributes();
+
+            params.dimAmount = 0.45f;
+
+            window.addFlags(
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND
+            );
+
+            window.setAttributes(params);
+        }
+
+
+        // Animasi popup: fade in dan zoom
+        feedbackCard.setAlpha(0f);
+        feedbackCard.setScaleX(0.85f);
+        feedbackCard.setScaleY(0.85f);
+
+        feedbackCard.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(220)
+                .start();
+
+
+        // Tutup popup otomatis setelah 1,8 detik
+        dismissFeedbackRunnable = new Runnable() {
+            @Override
+            public void run() {
+
+                if (dialog.isShowing()) {
+                    dialog.dismiss();
+                }
+
+                if (dialogFeedback == dialog) {
+                    dialogFeedback = null;
+                }
+
+                dismissFeedbackRunnable = null;
+            }
+        };
+
+        handler.postDelayed(dismissFeedbackRunnable, 1800L);
+    }
 
         private void readFromFile ( int resourceId, HashMap<
         String, String > kamus, ArrayList < String > kata){
@@ -292,7 +467,11 @@ public class MainActivity extends AppCompatActivity {
             skorSalah++;
             updateSkor();
             adapter.tandaiWaktuHabis();
-            textHasil.setText("Waktu habis. Jawaban benar: " + kamus.get(soal));
+            tampilkanPopupFeedback(
+                    false,
+                    "Waktu Habis!",
+                    "Jawaban benar sudah ditandai hijau."
+            );
         }
 
         @Override
@@ -331,6 +510,18 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         protected void onDestroy () {
+            // Batalkan jadwal popup
+            if (dismissFeedbackRunnable != null) {
+                handler.removeCallbacks(dismissFeedbackRunnable);
+            }
+
+            // Tutup dialog apabila masih terbuka
+            if (dialogFeedback != null && dialogFeedback.isShowing()) {
+                dialogFeedback.dismiss();
+            }
+
+            dialogFeedback = null;
+
             super.onDestroy();
             Log.d(TAG_LC, "onDestroy, isFinishing=" + isFinishing()
                     + ", isChangingConfigurations=" + isChangingConfigurations());

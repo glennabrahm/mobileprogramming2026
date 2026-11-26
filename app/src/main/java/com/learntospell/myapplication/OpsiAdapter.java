@@ -1,6 +1,11 @@
 package com.learntospell.myapplication;
+
+import android.animation.Animator;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,6 +32,8 @@ public class OpsiAdapter extends RecyclerView.Adapter<OpsiAdapter.OpsiViewHolder
     private int posisiBenar = RecyclerView.NO_POSITION;
     private int posisiDipilih = RecyclerView.NO_POSITION;
     private boolean terkunci = false;
+    private int posisiAnimasi = RecyclerView.NO_POSITION;
+    private boolean animasiShake = false;
 
 
     public OpsiAdapter(OnOpsiClickListener listener) {
@@ -39,21 +46,40 @@ public class OpsiAdapter extends RecyclerView.Adapter<OpsiAdapter.OpsiViewHolder
         this.posisiBenar = posisiBenar;
         posisiDipilih = RecyclerView.NO_POSITION;
         terkunci = false;
+        posisiAnimasi = RecyclerView.NO_POSITION;
+        animasiShake = false;
         notifyDataSetChanged();
     }
 
     public void tandaiJawaban(int posisi) {
+        if (posisi < 0 || posisi >= opsi.size() || terkunci) {
+            return;
+        }
         posisiDipilih = posisi;
         terkunci = true;
+
+        posisiAnimasi = posisi;
+        animasiShake = posisi != posisiBenar;
+
         notifyItemChanged(posisi);
-        if (posisi != posisiBenar) {
+
+        if (posisi != posisiBenar
+                && posisiBenar >= 0
+                && posisiBenar < opsi.size()) {
             notifyItemChanged(posisiBenar);
         }
     }
 
     public void tandaiWaktuHabis() {
         terkunci = true;
-        notifyItemChanged(posisiBenar);
+
+        posisiDipilih = RecyclerView.NO_POSITION;
+        posisiAnimasi = posisiBenar;
+        animasiShake = false;
+
+        if (posisiBenar >= 0 && posisiBenar < opsi.size()) {
+            notifyItemChanged(posisiBenar);
+        }
     }
 
     @NonNull
@@ -71,6 +97,8 @@ public class OpsiAdapter extends RecyclerView.Adapter<OpsiAdapter.OpsiViewHolder
         holder.teksOpsi.setText(opsi.get(position));
 
         Context ctx = holder.itemView.getContext();
+        // Reset animasi sebelumnya
+        holder.batalkanAnimasi();
         boolean sudahDijawab = posisiDipilih != RecyclerView.NO_POSITION;
 
         if (terkunci && position == posisiBenar) {
@@ -80,8 +108,77 @@ public class OpsiAdapter extends RecyclerView.Adapter<OpsiAdapter.OpsiViewHolder
         } else {
             holder.kartu.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.opsi_netral));
         }
-    }
+        // Jalankan animasi pada kartu yang dipilih
+        if (position == posisiAnimasi) {
 
+            boolean jalankanShake = animasiShake;
+
+            posisiAnimasi = RecyclerView.NO_POSITION;
+            animasiShake = false;
+
+            jalankanAnimasiFeedback(holder, jalankanShake);
+        }
+    }
+    private void jalankanAnimasiFeedback(
+            OpsiViewHolder holder,
+            boolean jawabanSalah) {
+
+        MaterialCardView kartu = holder.kartu;
+
+        if (jawabanSalah) {
+
+            // ANIMASI SHAKE: jawaban salah
+            float jarak = TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP,
+                    8,
+                    kartu.getResources().getDisplayMetrics()
+            );
+
+            ObjectAnimator shake = ObjectAnimator.ofFloat(
+                    kartu,
+                    View.TRANSLATION_X,
+                    0f,
+                    jarak,
+                    -jarak,
+                    jarak * 0.6f,
+                    -jarak * 0.6f,
+                    0f
+            );
+
+            shake.setDuration(350);
+
+            holder.animasiFeedback = shake;
+            shake.start();
+
+        } else {
+
+            // ANIMASI PULSE: jawaban benar
+            ObjectAnimator scaleX = ObjectAnimator.ofFloat(
+                    kartu,
+                    View.SCALE_X,
+                    1f, 1.08f, 1f
+            );
+
+            ObjectAnimator scaleY = ObjectAnimator.ofFloat(
+                    kartu,
+                    View.SCALE_Y,
+                    1f, 1.08f, 1f
+            );
+
+            AnimatorSet pulse = new AnimatorSet();
+
+            pulse.playTogether(scaleX, scaleY);
+            pulse.setDuration(260);
+
+            holder.animasiFeedback = pulse;
+            pulse.start();
+        }
+    }
+    @Override
+    public void onViewRecycled(@NonNull OpsiViewHolder holder) {
+        holder.batalkanAnimasi();
+        super.onViewRecycled(holder);
+    }
     @Override
     public int getItemCount() {
         return opsi.size();
@@ -90,6 +187,20 @@ public class OpsiAdapter extends RecyclerView.Adapter<OpsiAdapter.OpsiViewHolder
     class OpsiViewHolder extends RecyclerView.ViewHolder {
         final MaterialCardView kartu;
         final TextView teksOpsi;
+        Animator animasiFeedback;
+        void batalkanAnimasi() {
+
+            if (animasiFeedback != null) {
+                animasiFeedback.cancel();
+                animasiFeedback = null;
+            }
+
+            kartu.animate().cancel();
+
+            kartu.setTranslationX(0f);
+            kartu.setScaleX(1f);
+            kartu.setScaleY(1f);
+        }
 
         OpsiViewHolder(@NonNull View itemView) {
             super(itemView);
