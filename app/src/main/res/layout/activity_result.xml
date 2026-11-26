@@ -67,7 +67,7 @@
         android:layout_marginTop="30dp"
         android:layout_marginEnd="6dp"
         app:layout_constraintTop_toBottomOf="@+id/textTotal"
-        app:layout_constraintBottom_toTopOf="@+id/boxMainLagi"
+        app:layout_constraintBottom_toTopOf="@+id/btnMainLagi"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/boxSalah">
 
@@ -122,11 +122,10 @@
         android:layout_height="wrap_content"
         android:text="Main Lagi"
         android:layout_marginTop="35dp"
-        app:layout_constraintTop_toButtonof="@id/boxBenar"
+        app:layout_constraintTop_toBottomOf="@id/boxBenar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
-
 
 
 
