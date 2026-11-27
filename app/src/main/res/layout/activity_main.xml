@@ -57,6 +57,33 @@
     </RadioGroup>
 
     <TextView
+        android:id="@+id/textProgressSoal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:text="Soal 1 dari 10"
+        android:textSize="14sp"
+        app:layout_constraintTop_toBottomOf="@id/radioGroupLevel"
+        app:layout_constraintStart_toStartOf="parent"
+        constraintEnd_toEndOf="parent" />
+
+    <ProgressBar
+        android:id="@+id/progressSoal"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="0dp"
+        android:layout_height="12dp"
+        android:layout_marginTop="8dp"
+        android:max="10"
+        android:progress="1"
+        android:progressTint="#4CAF50"
+        android:progressBackgroundTint="#DDDDDD"
+        app:layout_constraintTop_toBottomOf="@id/textProgressSoal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+
+    <TextView
         android:id="@+id/vocab"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -65,7 +92,7 @@
         android:padding="16dp"
         android:textSize="24sp"
         android:textStyle="bold"
-        app:layout_constraintTop_toBottomOf="@id/radioGroupLevel"
+        app:layout_constraintTop_toBottomOf="@id/progressSoal"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

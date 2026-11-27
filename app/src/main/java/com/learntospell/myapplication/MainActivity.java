@@ -15,6 +15,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,6 +35,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Scanner;
 import android.content.DialogInterface;
+import android.content.SharedPreferences;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -49,6 +51,8 @@ public class MainActivity extends AppCompatActivity {
     private ArrayList<String> opsiJawaban;
     private static final String TAG_LC = "Lifecycle";
     private TextView textSkor;
+    private ProgressBar progressSoal;
+    private TextView textProgressSoal;
     private int skorBenar = 0;
     private int skorSalah = 0;
 
@@ -70,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     // Dialog feedback
     private Dialog dialogFeedback;
+    ;
 
     // Runnable untuk menutup popup otomatis
     private Runnable dismissFeedbackRunnable;
@@ -78,6 +83,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        progressSoal = findViewById(R.id.progressSoal);
+        textProgressSoal = findViewById(R.id.textProgressSoal);
         Log.d(TAG_LC, "onCreate, savedInstanceState " + (savedInstanceState == null ? "null" : "ada"));
 
 
@@ -149,6 +156,16 @@ public class MainActivity extends AppCompatActivity {
         letsPlay();
     }
 
+    private void updateProgressSoal(){
+        int nomorSoal = soalKe;
+
+        progressSoal.setMax(JUMLAH_SOAL);
+        progressSoal.setProgress(nomorSoal);
+
+        textProgressSoal.setText(
+                "Soal " + nomorSoal + " dari " + JUMLAH_SOAL
+        );
+    }
     private String kodeLevel() {
         int id = radioGroupLevel.getCheckedRadioButtonId();
         if (id == R.id.radioEasy) return "Easy";
@@ -170,8 +187,62 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    private void simpanNilaiSesi(int nilai) {
+        SharedPreferences prefs = getSharedPreferences("riwayat skor", MODE_PRIVATE);
+
+        String riwayat = prefs.getString("nilai_sesi", "");
+
+        if (!riwayat.isEmpty()) {
+            riwayat += ",";
+        }
+
+        riwayat += nilai;
+
+        String[] semuaNilai = riwayat.split(",");
+
+        // simpan max 5 sesi terakhir
+        if (semuaNilai.length > 5) {
+            StringBuilder nilaiTerakhir = new StringBuilder();
+
+            for (int i = semuaNilai.length - 5; i < semuaNilai.length; i++) {
+
+                if (nilaiTerakhir.length() > 0) {
+                    nilaiTerakhir.append(",");
+                }
+                nilaiTerakhir.append(semuaNilai[i]);
+            }
+
+            riwayat = nilaiTerakhir.toString();
+        }
+
+        prefs.edit().putString("nilai_sesi", riwayat).apply();
+    }
+
+    private ArrayList<Integer> ambilRiwayatNilai(){
+        SharedPreferences prefs = getSharedPreferences("riwayat skor", MODE_PRIVATE);
+        String riwayat = prefs.getString("nilai_sesi", "");
+
+        ArrayList<Integer> daftarNilai = new ArrayList<>();
+
+        if(riwayat.isEmpty()) return daftarNilai;
+
+        String[] semuaNilai = riwayat.split(",");
+
+        for (String nilai : semuaNilai) {
+            try {
+                daftarNilai.add(Integer.parseInt(nilai));
+            } catch (NumberFormatException e) {
+                Log.e("RiwayatSkor", "Nilai tidak valid: " + nilai);
+            }
+        }
+
+        return daftarNilai;
+    }
+
     private void tampilkanRingkasan() {
         int nilai = skorBenar * 100 / JUMLAH_SOAL;
+        simpanNilaiSesi(nilai);
+        Log.d("RiwayatSkor", "Data: " + ambilRiwayatNilai());
         new AlertDialog.Builder(this)
                 .setTitle("sesi selesai")
                 .setMessage("level" + kodeLevel()+"Nilai: " + nilai)
@@ -204,6 +275,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
             soalKe++;
+            updateProgressSoal();
+
             sudahDijawab = false;
             updateSkor();
 
