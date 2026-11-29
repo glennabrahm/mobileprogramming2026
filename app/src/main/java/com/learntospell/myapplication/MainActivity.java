@@ -36,6 +36,7 @@ import java.util.HashMap;
 import java.util.Scanner;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.content.Intent;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -70,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_OPSI = "opsi";
     private static final String KEY_SISA_MS = "sisa_ms";
     private static final String KEY_LEVEL = "level";
+    private SessionChartView sessionChart;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     // Dialog feedback
@@ -83,6 +85,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
         progressSoal = findViewById(R.id.progressSoal);
         textProgressSoal = findViewById(R.id.textProgressSoal);
         Log.d(TAG_LC, "onCreate, savedInstanceState " + (savedInstanceState == null ? "null" : "ada"));
@@ -241,6 +244,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void tampilkanRingkasan() {
         int nilai = skorBenar * 100 / JUMLAH_SOAL;
+
+        Intent intent = new Intent(MainActivity.this, ResultActivity.class);
+
+        intent.putExtra("nilai", nilai);
+        intent.putExtra("skorBenar", skorBenar);
+        intent.putExtra("skorSalah", skorSalah);
+
+        startActivity(intent);
+
         simpanNilaiSesi(nilai);
         Log.d("RiwayatSkor", "Data: " + ambilRiwayatNilai());
         new AlertDialog.Builder(this)

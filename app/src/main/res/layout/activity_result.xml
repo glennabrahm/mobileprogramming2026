@@ -15,20 +15,11 @@
         android:textStyle="bold"
         android:textColor="#212121"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@+id/progressRing"
+        app:layout_constraintBottom_toTopOf="@+id/textPredikat"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintVertical_chainStyle="packed"/>
 
-    <com.learntospell.myapplication.ProgressRingView
-    android:id="@+id/progressRing"
-    android:layout_width="220dp"
-    android:layout_height="220dp"
-    android:layout_marginTop="25dp"
-    app:layout_constraintTop_toBottomOf="@id/textJudul"
-    app:layout_constraintBottom_toTopOf="@+id/textPredikat"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintEnd_toEndOf="parent" />
 
     <TextView
         android:id="@+id/textPredikat"
@@ -39,7 +30,7 @@
         android:textStyle="bold"
         android:textColor="#20A36B"
         android:layout_marginTop="20dp"
-        app:layout_constraintTop_toBottomOf="@id/progressRing"
+        app:layout_constraintTop_toBottomOf="@id/textJudul"
         app:layout_constraintBottom_toTopOf="@+id/textTotal"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -67,7 +58,6 @@
         android:layout_marginTop="30dp"
         android:layout_marginEnd="6dp"
         app:layout_constraintTop_toBottomOf="@+id/textTotal"
-        app:layout_constraintBottom_toTopOf="@+id/btnMainLagi"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/boxSalah">
 
@@ -116,13 +106,24 @@
             android:textColor="#333333"/>
     </LinearLayout>
 
+    <com.learntospell.myapplication.SessionChartView
+        android:id="@+id/sessionChart"
+        android:layout_width="0dp"
+        android:layout_height="180dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="20dp"
+        app:layout_constraintTop_toBottomOf="@id/boxBenar"
+        app:layout_constraintBottom_toTopOf="@id/btnMainLagi"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <Button
         android:id="@+id/btnMainLagi"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Main Lagi"
         android:layout_marginTop="35dp"
-        app:layout_constraintTop_toBottomOf="@id/boxBenar"
+        app:layout_constraintTop_toBottomOf="@id/sessionChart"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

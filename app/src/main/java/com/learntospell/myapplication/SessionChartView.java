@@ -14,9 +14,11 @@ public class SessionChartView extends View {
 
     private ArrayList<Integer> nilaiSesi = new ArrayList<>();
 
-    private Paint paint = new Paint (Paint.ANTI_ALIAS_FLAG);
+    private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private Paint garisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private Paint teksPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    public SessionChartView (Context context) {
+    public SessionChartView(Context context) {
         super(context);
     }
 
@@ -33,5 +35,70 @@ public class SessionChartView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
+        float kiri = 60;
+        float atas = 30;
+        float kanan = getWidth() - 30;
+        float bawah = getHeight() - 50;
+
+        //pengaturan garis
+        garisPaint.setColor(0xFF999999);
+        garisPaint.setStrokeWidth(3);
+        garisPaint.setStyle(Paint.Style.STROKE);
+
+        // Sumbu Y
+        canvas.drawLine(kiri, atas, kiri, bawah, garisPaint);
+        // Sumbu X
+        canvas.drawLine(kiri, bawah, kanan, bawah, garisPaint);
+
+        if (nilaiSesi == null || nilaiSesi.size() < 2) {
+            return;
+        }
+
+
+        float jarakX = (kanan - kiri) / (nilaiSesi.size() - 1);
+
+        //pengaturan garis grafik
+        garisPaint.setColor(0xFF6B4FA1);
+        garisPaint.setStrokeWidth(5);
+        garisPaint.setStyle(Paint.Style.STROKE);
+
+        // gambar garis yang menghubungkan nilai sesi
+        for (int i = 0; i < nilaiSesi.size() - 1; i++) {
+
+
+            float x1 = kiri + i * jarakX;
+            float x2 = kiri + (i + 1) * jarakX;
+
+            float y1 = bawah - (nilaiSesi.get(i) / 100f) * (bawah - atas);
+            float y2 = bawah - (nilaiSesi.get(i + 1) / 100f) * (bawah - atas);
+
+            canvas.drawLine(x1, y1, x2, y2, garisPaint);
+        }
+
+        // Gambar titik pada setiap nilai sesi
+        garisPaint.setStyle(Paint.Style.FILL);
+
+        for (int i = 0; i < nilaiSesi.size(); i++) {
+
+            float x = kiri + i * jarakX;
+
+            float y = bawah - (nilaiSesi.get(i) / 100f) * (bawah - atas);
+
+            canvas.drawCircle(x, y, 8, garisPaint);
+        }
+
+        // label di titik grafik
+        teksPaint.setColor(0xFF333333);
+        teksPaint.setTextSize(30);
+        teksPaint.setTextAlign(Paint.Align.CENTER);
+
+        for (int i = 0; i < nilaiSesi.size(); i++) {
+
+            float x = kiri + i * jarakX;
+
+            float y = bawah - (nilaiSesi.get(i) / 100f) * (bawah - atas);
+
+            canvas.drawText(String.valueOf(nilaiSesi.get(i)), x, y - 15, teksPaint);
+        }
     }
 }
