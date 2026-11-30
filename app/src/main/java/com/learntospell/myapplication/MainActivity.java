@@ -245,24 +245,14 @@ public class MainActivity extends AppCompatActivity {
     private void tampilkanRingkasan() {
         int nilai = skorBenar * 100 / JUMLAH_SOAL;
 
-        Intent intent = new Intent(MainActivity.this, ResultActivity.class);
+        simpanNilaiSesi(nilai);
 
+        Intent intent = new Intent(MainActivity.this, ResultActivity.class);
         intent.putExtra("nilai", nilai);
         intent.putExtra("skorBenar", skorBenar);
         intent.putExtra("skorSalah", skorSalah);
 
         startActivity(intent);
-
-        simpanNilaiSesi(nilai);
-        Log.d("RiwayatSkor", "Data: " + ambilRiwayatNilai());
-        new AlertDialog.Builder(this)
-                .setTitle("sesi selesai")
-                .setMessage("level" + kodeLevel()+"Nilai: " + nilai)
-                .setPositiveButton("Mau main lagi", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                        mulaiSesiBaru();
-                    }
-                }).show();
     }
 
     private void pilihLevel(int checkedId) {
@@ -324,7 +314,7 @@ public class MainActivity extends AppCompatActivity {
             adapter.tandaiJawaban(position);
             String benar = kamus.get(soal);
             String diklik = opsiJawaban.get(position);
-            if (diklik.equals(benar)) {
+            if (benar != null && benar.equals(diklik)) {
                 skorBenar++;
                 // Tampilkan popup benar
                 tampilkanPopupFeedback(
@@ -575,7 +565,10 @@ public class MainActivity extends AppCompatActivity {
         protected void onResume () {
             super.onResume();
             Log.d(TAG_LC, "onResume");
-            if (!sudahDijawab && sisaMs > 0) {
+
+            if (soalKe >= JUMLAH_SOAL) {
+                mulaiSesiBaru();
+            } else if (!sudahDijawab && sisaMs > 0) {
                 mulaiTimer(sisaMs);
             }
         }
@@ -606,6 +599,10 @@ public class MainActivity extends AppCompatActivity {
             }
 
             dialogFeedback = null;
+
+            if (soalKe >= JUMLAH_SOAL) {
+                selesaiSesi();
+            }
 
             super.onDestroy();
             Log.d(TAG_LC, "onDestroy, isFinishing=" + isFinishing()
