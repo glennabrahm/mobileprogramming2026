@@ -50,6 +50,42 @@ public class SessionChartView extends View {
         // Sumbu X
         canvas.drawLine(kiri, bawah, kanan, bawah, garisPaint);
 
+        //Skala dan garis bantu grafik
+        teksPaint.setColor(0xFF555555);
+        teksPaint.setTextSize(24);
+        teksPaint.setTextAlign(Paint.Align.RIGHT);
+
+        garisPaint.setColor(0xFFDDDDDD);
+        garisPaint.setStrokeWidth(1);
+        garisPaint.setStyle(Paint.Style.STROKE);
+
+        for (int nilai = 0; nilai <= 100; nilai += 20) {
+
+            float y = bawah - (nilai / 100f) * (bawah - atas);
+
+            //Angka skala di sebelah kiri
+            canvas.drawText(String.valueOf(nilai), kiri - 10, y + 8, teksPaint);
+
+            //garis bantu di sebelah kiri
+            canvas.drawLine(kiri, y, kanan, y, garisPaint);
+        }
+
+
+        //label sumbu X
+        teksPaint.setColor(0xFF333333);
+        teksPaint.setTextSize(28);
+        teksPaint.setTextAlign(Paint.Align.CENTER);
+
+        canvas.drawText("Sesi", (kiri + kanan) / 2, getHeight() - 5, teksPaint);
+
+        //label sumbu Y
+        canvas.save();
+        canvas.rotate(-90, 20, (atas + bawah) / 2);
+        teksPaint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText("Nilai", 20, (atas + bawah) / 2, teksPaint);
+        canvas.restore();
+
+
         if (nilaiSesi == null || nilaiSesi.size() < 2) {
             return;
         }
@@ -98,7 +134,29 @@ public class SessionChartView extends View {
 
             float y = bawah - (nilaiSesi.get(i) / 100f) * (bawah - atas);
 
-            canvas.drawText(String.valueOf(nilaiSesi.get(i)), x, y - 15, teksPaint);
+            // jika nilai tinggi, label diletakkan  di bawah titik
+            float posisiLabel;
+
+            if (nilaiSesi.get(i) >= 90) {
+                posisiLabel = y + 30;
+            } else {
+                posisiLabel = y - 15;
+            }
+
+            canvas.drawText(String.valueOf(nilaiSesi.get(i)), x , posisiLabel, teksPaint);
+
+        }
+
+        //label nomor sesi di bawah sumbu X
+        teksPaint.setTextSize(22);
+        teksPaint.setColor(0xFF555555);
+
+        for (int i = 0; i < nilaiSesi.size(); i++) {
+
+            float x = kiri + i * jarakX;
+
+            canvas.drawText(String.valueOf(i + 1), x, bawah + 25, teksPaint);
+
         }
     }
 }

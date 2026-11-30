@@ -63,6 +63,7 @@
         android:gravity="center"
         android:background="#E8F5E9"
         android:layout_marginTop="30dp"
+        android:layout_marginBottom="30dp"
         android:layout_marginEnd="6dp"
         app:layout_constraintTop_toBottomOf="@+id/textTotal"
         app:layout_constraintStart_toStartOf="parent"
@@ -113,13 +114,27 @@
             android:textColor="#333333"/>
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/textJudulGrafik"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Riwayat Nilai per Sesi"
+        android:textSize="20sp"
+        android:gravity="center"
+        android:textStyle="bold"
+        android:textColor="#212121"
+        android:layout_marginTop="30dp"
+        app:layout_constraintTop_toBottomOf="@id/boxBenar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- SessionChartView Custom 2D Graphics View Kedua -->
     <com.learntospell.myapplication.SessionChartView
         android:id="@+id/sessionChart"
         android:layout_width="0dp"
         android:layout_height="130dp"
-        android:layout_marginTop="12dp"
-        app:layout_constraintTop_toBottomOf="@id/boxBenar"
+        android:layout_marginTop="4dp"
+        app:layout_constraintTop_toBottomOf="@id/textJudulGrafik"
         app:layout_constraintBottom_toTopOf="@id/btnMainLagi"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
