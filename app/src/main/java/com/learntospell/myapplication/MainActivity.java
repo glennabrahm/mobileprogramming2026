@@ -485,6 +485,10 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 dismissFeedbackRunnable = null;
+
+                if (soalKe >= JUMLAH_SOAL) {
+                    selesaiSesi();
+                }
             }
         };
 
@@ -599,10 +603,6 @@ public class MainActivity extends AppCompatActivity {
             }
 
             dialogFeedback = null;
-
-            if (soalKe >= JUMLAH_SOAL) {
-                selesaiSesi();
-            }
 
             super.onDestroy();
             Log.d(TAG_LC, "onDestroy, isFinishing=" + isFinishing()
