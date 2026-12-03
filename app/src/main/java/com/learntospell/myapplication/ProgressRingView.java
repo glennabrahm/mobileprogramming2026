@@ -78,9 +78,10 @@ public class ProgressRingView extends View {
         super.onDraw(canvas);
 
         float padding = 30f;
+        //kiri atas kanan bawah
         rectF.set(padding, padding, getWidth() - padding, getHeight() - padding);
 
-        // Gambar Track Arc
+        // Gambar Track Arc (oval/batas lingkaran, startAngle, sweepAngle, useCenter, paint)
         canvas.drawArc(rectF, 0, 360, false, trackPaint);
 
         // Gambar Progress Arc
